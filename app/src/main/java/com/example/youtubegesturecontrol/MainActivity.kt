@@ -2,21 +2,26 @@ package com.example.youtubegesturecontrol
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.example.youtubegesturecontrol.databinding.ActivityMainBinding
 import com.example.youtubegesturecontrol.precondition.PrerequisiteChecker
 import com.example.youtubegesturecontrol.precondition.PrerequisiteReport
@@ -32,6 +37,8 @@ import kotlinx.coroutines.launch
  */
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
+    private lateinit var chrome: MainScreenChrome
+    private lateinit var settingsSheetBehavior: BottomSheetBehavior<LinearLayout>
     private val checker by lazy { PrerequisiteChecker(applicationContext) }
     private val permissionMemory by lazy { getSharedPreferences(PREFS, MODE_PRIVATE) }
     private var snapshot = ControlSnapshot()
@@ -64,14 +71,46 @@ class MainActivity : AppCompatActivity() {
         binding.overlaySettingsButton.setOnClickListener { explainOverlay() }
         binding.startControlButton.setOnClickListener { onStartClicked() }
         binding.stopControlButton.setOnClickListener { ControlService.stop(this) }
+        chrome = MainScreenChrome(binding, this)
+        chrome.bindMotion()
+        binding.heroPowerButton.setOnClickListener { onHeroClicked() }
+        binding.settingsButton.setOnClickListener { openSettingsSheet() }
+        binding.sheetScrim.setOnClickListener { closeSettingsSheet() }
+        binding.checklistHeader.setOnClickListener { chrome.toggleChecklist() }
+        settingsSheetBehavior = BottomSheetBehavior.from(binding.settingsSheet).apply {
+            isHideable = true
+            skipCollapsed = true
+            isDraggable = true
+            state = BottomSheetBehavior.STATE_HIDDEN
+            addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                override fun onStateChanged(bottomSheet: View, newState: Int) {
+                    val open = newState != BottomSheetBehavior.STATE_HIDDEN
+                    binding.sheetScrim.isVisible = open
+                    if (!open) {
+                        bottomSheet.visibility = View.GONE
+                    }
+                }
+
+                override fun onSlide(bottomSheet: View, slideOffset: Float) = Unit
+            })
+        }
         updateDisplayChoices()
+        syncSystemBars()
         collectServiceState()
+    }
+
+    override fun onDestroy() {
+        if (::chrome.isInitialized) {
+            chrome.clear()
+        }
+        super.onDestroy()
     }
 
     override fun onResume() {
         super.onResume()
         // 설정 화면에서 돌아온 뒤 알림 접근과 권한을 다시 읽습니다.
         render()
+        syncSystemBars()
         if (snapshot.state.isServiceActive()) {
             ControlService.refreshText(this)
         }
@@ -286,6 +325,53 @@ class MainActivity : AppCompatActivity() {
         binding.stopControlButton.isEnabled = state.isServiceActive()
         binding.notificationWarning.isVisible = report.notificationPermissionRequired && !report.notificationsGranted
         binding.overlaySettingsButton.isVisible = !Settings.canDrawOverlays(this)
+        chrome.render(
+            state = state,
+            recent = snapshot.recentResult,
+            report = report,
+            accessibilityOn = checker.shortsAccessibilityEnabled(),
+        )
+    }
+
+    /**
+     * 보이는 전원 버튼이 숨긴 시작/중지 버튼과 같은 함수를 호출합니다.
+     * 시작이 막혀 있으면 제어는 시작하지 않고 준비 카드만 펼칩니다.
+     */
+    private fun onHeroClicked() {
+        if (snapshot.state.isServiceActive()) {
+            if (binding.stopControlButton.isEnabled) {
+                ControlService.stop(this)
+            }
+            return
+        }
+        if (binding.startControlButton.isEnabled) {
+            onStartClicked()
+            return
+        }
+        chrome.revealChecklist()
+    }
+
+    private fun openSettingsSheet() {
+        binding.settingsSheet.visibility = View.VISIBLE
+        binding.settingsSheet.post {
+            settingsSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
+            binding.sheetScrim.isVisible = true
+        }
+    }
+
+    private fun closeSettingsSheet() {
+        if (binding.settingsSheet.visibility != View.VISIBLE) {
+            return
+        }
+        settingsSheetBehavior.state = BottomSheetBehavior.STATE_HIDDEN
+    }
+
+    private fun syncSystemBars() {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        val controller = WindowCompat.getInsetsController(window, binding.root)
+        controller.isAppearanceLightStatusBars = !night
+        controller.isAppearanceLightNavigationBars = !night
     }
 
     private fun currentReport(): PrerequisiteReport {

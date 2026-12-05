@@ -1,179 +1,939 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/rootScroll"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="true"
-    android:fillViewport="true"
-    android:scrollbars="vertical">
+    android:background="@drawable/bg_screen"
+    android:clipChildren="false">
+
+    <ScrollView
+        android:id="@+id/rootScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:clipChildren="false"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_screen"
+            android:paddingTop="8dp"
+            android:paddingEnd="@dimen/space_screen"
+            android:paddingBottom="@dimen/space_screen">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:includeFontPadding="true"
+                    android:text="@string/app_title"
+                    android:textAlignment="viewStart"
+                    android:textAppearance="@style/TextAppearance.Sena.Title" />
+
+                <ImageButton
+                    android:id="@+id/settingsButton"
+                    android:layout_width="@dimen/min_touch"
+                    android:layout_height="@dimen/min_touch"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/settings_title"
+                    android:padding="12dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/on_surface" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:includeFontPadding="true"
+                android:text="@string/explanation"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Sena.Caption" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Sena.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_block"
+                android:clipChildren="false">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/card_padding"
+                    android:paddingTop="24dp"
+                    android:paddingEnd="@dimen/card_padding"
+                    android:paddingBottom="20dp">
+
+                    <FrameLayout
+                        android:layout_width="@dimen/hero_ring"
+                        android:layout_height="@dimen/hero_ring"
+                        android:clipChildren="false"
+                        android:importantForAccessibility="no">
+
+                        <View
+                            android:id="@+id/heroPulse"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/bg_hero_pulse"
+                            android:clickable="false"
+                            android:importantForAccessibility="no"
+                            android:visibility="invisible" />
+
+                        <ImageButton
+                            android:id="@+id/heroPowerButton"
+                            android:layout_width="@dimen/hero_button"
+                            android:layout_height="@dimen/hero_button"
+                            android:layout_gravity="center"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/hero_idle"
+                            android:contentDescription="@string/start_control"
+                            android:elevation="2dp"
+                            android:scaleType="center"
+                            android:src="@drawable/ic_power"
+                            app:tint="@color/hero_idle_icon" />
+                    </FrameLayout>
+
+                    <View
+                        android:id="@+id/statusDot"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="4dp"
+                        android:background="@drawable/bg_circle"
+                        android:backgroundTint="@color/on_surface_variant"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:includeFontPadding="true"
+                        android:text="@string/section_status"
+                        android:textAlignment="center"
+                        android:textAppearance="@style/TextAppearance.Sena.Caption" />
+
+                    <TextView
+                        android:id="@+id/serviceState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:includeFontPadding="true"
+                        android:textAlignment="center"
+                        android:textAppearance="@style/TextAppearance.Sena.Status" />
+
+                    <TextView
+                        android:id="@+id/wakeWordStatus"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:includeFontPadding="true"
+                        android:textAlignment="center"
+                        android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:includeFontPadding="true"
+                android:text="@string/section_gestures"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+            <GridLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section"
+                android:alignmentMode="alignBounds"
+                android:columnCount="2"
+                android:useDefaultMargins="false">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/gesturePalmCard"
+                    style="@style/Widget.Sena.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill"
+                    android:layout_marginEnd="6dp"
+                    android:layout_marginBottom="@dimen/space_section"
+                    android:clickable="false"
+                    android:focusable="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_badge"
+                            android:layout_height="@dimen/icon_badge"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/icon_palm_bg"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_palm"
+                            app:tint="@color/icon_palm" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:includeFontPadding="true"
+                            android:text="@string/gesture_palm"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="true"
+                            android:text="@string/action_pause"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/gestureThumbUpCard"
+                    style="@style/Widget.Sena.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill"
+                    android:layout_marginStart="6dp"
+                    android:layout_marginBottom="@dimen/space_section"
+                    android:clickable="false"
+                    android:focusable="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_badge"
+                            android:layout_height="@dimen/icon_badge"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/icon_play_bg"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_thumb_up"
+                            app:tint="@color/icon_play" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:includeFontPadding="true"
+                            android:text="@string/gesture_thumb_up"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="true"
+                            android:text="@string/action_play"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/gestureThumbDownCard"
+                    style="@style/Widget.Sena.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill"
+                    android:layout_marginEnd="6dp"
+                    android:clickable="false"
+                    android:focusable="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_badge"
+                            android:layout_height="@dimen/icon_badge"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/icon_next_bg"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:rotation="180"
+                            android:src="@drawable/ic_thumb_up"
+                            app:tint="@color/icon_next" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:includeFontPadding="true"
+                            android:text="@string/gesture_thumb_down"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="true"
+                            android:text="@string/action_next"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/gestureFistCard"
+                    style="@style/Widget.Sena.Card"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_columnWeight="1"
+                    android:layout_gravity="fill"
+                    android:layout_marginStart="6dp"
+                    android:clickable="false"
+                    android:focusable="false">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="@dimen/card_padding">
+
+                        <ImageView
+                            android:layout_width="@dimen/icon_badge"
+                            android:layout_height="@dimen/icon_badge"
+                            android:background="@drawable/bg_circle"
+                            android:backgroundTint="@color/icon_prev_bg"
+                            android:importantForAccessibility="no"
+                            android:padding="8dp"
+                            android:src="@drawable/ic_fist"
+                            app:tint="@color/icon_prev" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:includeFontPadding="true"
+                            android:text="@string/gesture_fist"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="true"
+                            android:text="@string/action_previous"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </GridLayout>
+
+            <TextView
+                android:id="@+id/notificationWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_block"
+                android:background="@drawable/bg_warning"
+                android:drawablePadding="12dp"
+                android:gravity="start|center_vertical"
+                android:includeFontPadding="true"
+                android:lineSpacingExtra="2dp"
+                android:padding="@dimen/card_padding"
+                android:text="@string/notification_warning"
+                android:textAlignment="viewStart"
+                android:textAppearance="@style/TextAppearance.Sena.Caption"
+                android:textColor="@color/warning_on"
+                android:visibility="gone"
+                app:drawableStartCompat="@drawable/ic_alert"
+                app:drawableTint="@color/warning_icon" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/checklistCard"
+                style="@style/Widget.Sena.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/checklistHeader"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:minHeight="@dimen/min_touch"
+                        android:orientation="horizontal"
+                        android:paddingStart="@dimen/card_padding"
+                        android:paddingTop="12dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="12dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="true"
+                                android:text="@string/section_setup"
+                                android:textAlignment="viewStart"
+                                android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                            <TextView
+                                android:id="@+id/checklistSummary"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:includeFontPadding="true"
+                                android:text="@string/setup_needed"
+                                android:textAlignment="viewStart"
+                                android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/checklistChevron"
+                            android:layout_width="@dimen/min_touch"
+                            android:layout_height="@dimen/min_touch"
+                            android:importantForAccessibility="no"
+                            android:padding="12dp"
+                            android:rotation="180"
+                            android:src="@drawable/ic_expand"
+                            app:tint="@color/on_surface_variant" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/checklistBody"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/card_padding"
+                        android:paddingEnd="@dimen/card_padding"
+                        android:paddingBottom="@dimen/card_padding">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_palm_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_camera"
+                                app:tint="@color/icon_palm" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/perm_camera"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/cameraStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/cameraStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_play_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_mic"
+                                app:tint="@color/icon_play" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/perm_microphone"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/microphoneStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/microphoneStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/rowNotifications"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_next_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_notifications"
+                                app:tint="@color/icon_next" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/perm_notifications"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/notificationStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/notificationStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+                        </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/requestPermissionsButton"
+                            style="@style/Widget.Sena.RowButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/request_permissions" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_palm_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_notifications"
+                                app:tint="@color/icon_palm" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/setup_listener"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/listenerStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/listenerStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/notificationAccessButton"
+                                style="@style/Widget.Sena.RowButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:contentDescription="@string/notification_access"
+                                android:text="@string/action_settings" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_prev_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_accessibility"
+                                app:tint="@color/icon_prev" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/setup_accessibility"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/accessibilityStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/accessibilityStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/accessibilitySettingsButton"
+                                style="@style/Widget.Sena.RowButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:contentDescription="@string/accessibility_settings"
+                                android:text="@string/action_settings" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:gravity="center_vertical"
+                            android:minHeight="@dimen/min_touch"
+                            android:orientation="horizontal">
+
+                            <ImageView
+                                android:layout_width="@dimen/icon_badge"
+                                android:layout_height="@dimen/icon_badge"
+                                android:background="@drawable/bg_circle"
+                                android:backgroundTint="@color/icon_play_bg"
+                                android:importantForAccessibility="no"
+                                android:padding="8dp"
+                                android:src="@drawable/ic_layers"
+                                app:tint="@color/icon_play" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:text="@string/setup_overlay"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                                <TextView
+                                    android:id="@+id/overlayStatusText"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:includeFontPadding="true"
+                                    android:textAlignment="viewStart"
+                                    android:textAppearance="@style/TextAppearance.Sena.Caption" />
+                            </LinearLayout>
+
+                            <ImageView
+                                android:id="@+id/overlayStatusIcon"
+                                android:layout_width="24dp"
+                                android:layout_height="24dp"
+                                android:layout_marginStart="8dp"
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_alert"
+                                app:tint="@color/warning_icon" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/overlaySettingsButton"
+                                style="@style/Widget.Sena.RowButton"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:contentDescription="@string/overlay_settings"
+                                android:text="@string/action_settings" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/permissionStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_section"
+                            android:includeFontPadding="true"
+                            android:lineSpacingExtra="2dp"
+                            android:textAlignment="viewStart"
+                            android:textAppearance="@style/TextAppearance.Sena.Caption"
+                            android:textColor="@color/on_surface"
+                            android:textIsSelectable="true" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/appSettingsButton"
+                            style="@style/Widget.Sena.RowButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/app_settings" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/Widget.Sena.Card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_section">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="@dimen/card_padding">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="true"
+                        android:text="@string/section_recent"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
+
+                    <TextView
+                        android:id="@+id/recentResult"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:includeFontPadding="true"
+                        android:lineSpacingExtra="2dp"
+                        android:textAlignment="viewStart"
+                        android:textAppearance="@style/TextAppearance.Sena.Caption"
+                        android:textColor="@color/on_surface"
+                        android:textIsSelectable="true" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/startControlButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:soundEffectsEnabled="false"
+                android:text="@string/start_control"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/stopControlButton"
+                style="?attr/materialButtonOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:soundEffectsEnabled="false"
+                android:text="@string/stop_control"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <View
+        android:id="@+id/sheetScrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/scrim"
+        android:clickable="true"
+        android:contentDescription="@string/cd_dismiss_settings"
+        android:focusable="true"
+        android:visibility="gone" />
 
     <LinearLayout
+        android:id="@+id/settingsSheet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_sheet"
+        android:clickable="true"
+        android:elevation="16dp"
+        android:focusable="true"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingTop="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="16dp">
+        android:paddingStart="@dimen/space_screen"
+        android:paddingTop="12dp"
+        android:paddingEnd="@dimen/space_screen"
+        android:paddingBottom="28dp"
+        android:visibility="gone"
+        app:behavior_hideable="true"
+        app:behavior_peekHeight="0dp"
+        app:behavior_skipCollapsed="true"
+        app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_circle"
+            android:backgroundTint="@color/on_surface_variant"
+            android:importantForAccessibility="no" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_block"
             android:includeFontPadding="true"
-            android:text="@string/app_title"
+            android:text="@string/settings_title"
             android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-            android:textColor="?attr/colorOnSurface" />
+            android:textAppearance="@style/TextAppearance.Sena.CardTitle" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="4dp"
             android:includeFontPadding="true"
             android:text="@string/section_display"
             android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?attr/colorOnSurface" />
+            android:textAppearance="@style/TextAppearance.Sena.Caption" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/languageButton"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
+            android:layout_marginTop="@dimen/space_section" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/appearanceButton"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/explanation"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:includeFontPadding="true"
-            android:text="@string/section_status"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/permissionStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/wakeWordStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/serviceState"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyLarge"
-            android:textColor="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/notificationWarning"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:text="@string/notification_warning"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorError"
-            android:visibility="gone" />
-
-        <TextView
-            android:id="@+id/recentResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:includeFontPadding="true"
-            android:lineSpacingExtra="2dp"
-            android:textAlignment="viewStart"
-            android:textAppearance="?attr/textAppearanceBodyMedium"
-            android:textColor="?attr/colorOnSurface"
-            android:textIsSelectable="true" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/requestPermissionsButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/request_permissions" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/appSettingsButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/app_settings" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/notificationAccessButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/notification_access" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/accessibilitySettingsButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/accessibility_settings" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/overlaySettingsButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/overlay_settings" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/startControlButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/start_control" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/stopControlButton"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/stop_control" />
     </LinearLayout>
-</ScrollView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

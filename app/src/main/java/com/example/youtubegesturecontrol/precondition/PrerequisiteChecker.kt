@@ -155,6 +155,9 @@ class PrerequisiteChecker(
         return NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
     }
 
+    /** 준비 카드가 Shorts 접근성 상태를 표시할 때만 읽습니다. 제어를 시작할 조건은 바꾸지 않습니다. */
+    fun shortsAccessibilityEnabled(): Boolean = accessibilityEnabled()
+
     private fun accessibilityEnabled(): Boolean {
         val enabled = Settings.Secure.getString(
             context.contentResolver,

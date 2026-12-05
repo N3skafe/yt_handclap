@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_title">Sena Cue</string>
-    <string name="explanation">Say HI SENA in English. An open palm pauses the video, and a thumbs-up plays it.</string>
+    <string name="explanation">Say HI SENA in English, then use one hand shape to control YouTube.</string>
     <string name="section_status">Status</string>
     <string name="section_display">Display</string>
     <string name="language_button">Language: %1$s</string>
@@ -119,4 +119,24 @@
     <string name="channel_control_description">Shows wake-word waiting and gesture recognition status.</string>
     <string name="channel_alert_name">Wake word heard</string>
     <string name="channel_alert_description">Briefly announces that the wake word was heard.</string>
+    <string name="settings_title">Settings</string>
+    <string name="section_gestures">Hand gestures</string>
+    <string name="section_setup">Setup</string>
+    <string name="section_recent">Latest result</string>
+    <string name="gesture_palm">Open palm</string>
+    <string name="gesture_thumb_up">Thumbs-up</string>
+    <string name="gesture_thumb_down">Thumb down</string>
+    <string name="gesture_fist">Fist</string>
+    <string name="setup_ready">Ready</string>
+    <string name="setup_needed">Setup still needed</string>
+    <string name="cd_expand_setup">Expand setup</string>
+    <string name="cd_collapse_setup">Collapse setup</string>
+    <string name="cd_setup_header">%1$s, %2$s</string>
+    <string name="cd_dismiss_settings">Close settings</string>
+    <string name="action_settings">Settings</string>
+    <string name="status_allowed">Allowed</string>
+    <string name="status_needed">Needed</string>
+    <string name="setup_listener">Notification access</string>
+    <string name="setup_accessibility">Shorts accessibility</string>
+    <string name="setup_overlay">Display over apps</string>
 </resources>

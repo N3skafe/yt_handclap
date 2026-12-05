@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_title">Sena Cue</string>
-    <string name="explanation">用英语说 HI SENA。张开手掌会暂停，竖起大拇指会播放。</string>
+    <string name="explanation">用英语说 HI SENA，然后用一种手势控制 YouTube。</string>
     <string name="section_status">状态</string>
     <string name="section_display">显示</string>
     <string name="language_button">语言：%1$s</string>
@@ -119,4 +119,24 @@
     <string name="channel_control_description">显示等待唤醒词和手势识别的状态。</string>
     <string name="channel_alert_name">已听到唤醒词</string>
     <string name="channel_alert_description">听到唤醒词时，在画面上短暂提示。</string>
+    <string name="settings_title">设置</string>
+    <string name="section_gestures">手势</string>
+    <string name="section_setup">准备</string>
+    <string name="section_recent">最近结果</string>
+    <string name="gesture_palm">张开手掌</string>
+    <string name="gesture_thumb_up">竖起大拇指</string>
+    <string name="gesture_thumb_down">拇指向下</string>
+    <string name="gesture_fist">握拳</string>
+    <string name="setup_ready">已准备好</string>
+    <string name="setup_needed">还有需要完成的设置</string>
+    <string name="cd_expand_setup">展开准备项</string>
+    <string name="cd_collapse_setup">收起准备项</string>
+    <string name="cd_setup_header">%1$s，%2$s</string>
+    <string name="cd_dismiss_settings">关闭设置</string>
+    <string name="action_settings">设置</string>
+    <string name="status_allowed">已允许</string>
+    <string name="status_needed">需要</string>
+    <string name="setup_listener">通知使用权</string>
+    <string name="setup_accessibility">Shorts 无障碍</string>
+    <string name="setup_overlay">显示在其他应用上层</string>
 </resources>

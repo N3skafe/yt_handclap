@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_title">Sena Cue</string>
-    <string name="explanation">英語で HI SENA と言ってください。手のひらを開くと一時停止、親指を上げると再生します。</string>
+    <string name="explanation">英語で HI SENA と言ってから、手の形ひとつで YouTube を制御します。</string>
     <string name="section_status">状態</string>
     <string name="section_display">表示</string>
     <string name="language_button">言語: %1$s</string>
@@ -119,4 +119,24 @@
     <string name="channel_control_description">ウェイクワード待ちとジェスチャー認識の状態を表示します。</string>
     <string name="channel_alert_name">ウェイクワードを確認</string>
     <string name="channel_alert_description">ウェイクワードが聞こえたとき、画面の上で少しの間知らせます。</string>
+    <string name="settings_title">設定</string>
+    <string name="section_gestures">手の動き</string>
+    <string name="section_setup">準備</string>
+    <string name="section_recent">最近の結果</string>
+    <string name="gesture_palm">手のひら</string>
+    <string name="gesture_thumb_up">親指を上げる</string>
+    <string name="gesture_thumb_down">親指を下げる</string>
+    <string name="gesture_fist">拳</string>
+    <string name="setup_ready">準備ができました</string>
+    <string name="setup_needed">まだ必要な設定があります</string>
+    <string name="cd_expand_setup">準備項目を開く</string>
+    <string name="cd_collapse_setup">準備項目を閉じる</string>
+    <string name="cd_setup_header">%1$s、%2$s</string>
+    <string name="cd_dismiss_settings">設定を閉じる</string>
+    <string name="action_settings">設定</string>
+    <string name="status_allowed">許可済み</string>
+    <string name="status_needed">必要</string>
+    <string name="setup_listener">通知へのアクセス</string>
+    <string name="setup_accessibility">Shorts のユーザー補助</string>
+    <string name="setup_overlay">他のアプリの上に表示</string>
 </resources>

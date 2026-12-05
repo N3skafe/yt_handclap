@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_title">Sena Cue</string>
-    <string name="explanation">영어로 HI SENA라고 말한 뒤 손바닥을 펼치면 일시정지, 엄지를 올리면 재생합니다.</string>
+    <string name="explanation">영어로 HI SENA라고 말한 뒤, 손 모양 하나로 유튜브를 제어합니다.</string>
     <string name="section_status">상태</string>
     <string name="section_display">표시</string>
     <string name="language_button">언어: %1$s</string>
@@ -119,4 +119,24 @@
     <string name="channel_control_description">호출어 대기와 제스처 인식 상태를 보여 줍니다.</string>
     <string name="channel_alert_name">호출어 확인</string>
     <string name="channel_alert_description">호출어가 들리면 화면 위에 잠깐 알려 줍니다.</string>
+    <string name="settings_title">설정</string>
+    <string name="section_gestures">손 동작</string>
+    <string name="section_setup">준비</string>
+    <string name="section_recent">최근 결과</string>
+    <string name="gesture_palm">손바닥</string>
+    <string name="gesture_thumb_up">엄지 올림</string>
+    <string name="gesture_thumb_down">엄지 내림</string>
+    <string name="gesture_fist">주먹</string>
+    <string name="setup_ready">준비가 끝났습니다</string>
+    <string name="setup_needed">아직 필요한 설정이 있습니다</string>
+    <string name="cd_expand_setup">준비 항목 펼치기</string>
+    <string name="cd_collapse_setup">준비 항목 접기</string>
+    <string name="cd_setup_header">%1$s, %2$s</string>
+    <string name="cd_dismiss_settings">설정 닫기</string>
+    <string name="action_settings">설정</string>
+    <string name="status_allowed">허용됨</string>
+    <string name="status_needed">필요함</string>
+    <string name="setup_listener">알림 접근</string>
+    <string name="setup_accessibility">Shorts 접근성</string>
+    <string name="setup_overlay">다른 앱 위 표시</string>
 </resources>
