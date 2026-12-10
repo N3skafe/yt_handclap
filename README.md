@@ -1,4 +1,4 @@
-# Sena Cue
+# Sena Cue (project sena)
 
 ## Summary
 
