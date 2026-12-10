@@ -4,6 +4,31 @@ Hands-free playback control for the YouTube app already installed on the phone. 
 
 Android 8.0+ · Kotlin · version 1.1.0 · [MIT](LICENSE)
 
+## Screen
+
+The screen you open is the controller. The power button starts and stops listening, the four cards name the hand shapes, and the gear at the top opens language and appearance.
+
+<p align="center">
+  <img src="docs/after_Sena%20Cue.png" width="230" alt="Sena Cue in Korean. Status is stopped, four gesture cards are shown, and the setup list is collapsed.">
+  <img src="docs/afterEn1_Sena%20Cue.png" width="230" alt="Sena Cue in English. Status is Stopped, and the setup list is open through notification access.">
+</p>
+<p align="center"><sub>Korean, setup collapsed · English, setup open</sub></p>
+
+Setup is the first-launch checklist. Camera, microphone, and notifications are phone permissions. Notification access lets the app see YouTube's media session. Shorts accessibility is separate, and these shots still show it as needed. Display over other apps is optional. The lines under the rows repeat that state in text.
+
+<p align="center">
+  <img src="docs/aftersettings_Sena%20Cue.png" width="230" alt="Korean setup list expanded. Shorts accessibility is marked needed, with status text and an app settings link below the rows.">
+  <img src="docs/afterEnsetting_Sena%20Cue.png" width="230" alt="English setup list scrolled through Shorts accessibility, display over apps, status lines, and Latest result.">
+</p>
+<p align="center"><sub>Korean setup · English setup</sub></p>
+
+The earlier screen put language, appearance, permissions, and start on separate buttons. The current screen keeps those actions and puts the gesture names next to the power button.
+
+<p align="center">
+  <img src="docs/before_Sena%20Cue.png" width="230" alt="Earlier Korean Sena Cue screen. Language and appearance selectors sit above a vertical list of permission, settings, and start buttons.">
+</p>
+<p align="center"><sub>Earlier screen, Korean</sub></p>
+
 ## Highlights
 
 - On-device wake word (`sherpa-onnx`) and hand gestures (`MediaPipe`). No account and no API key.
@@ -51,7 +76,7 @@ The YouTube package is the only media target. YouTube Music and other players ar
 
 ## Use it
 
-You need Android 8.0 or later, a front camera, a microphone, and the YouTube app.
+You need Android 8.0 or later, a front camera, a microphone, and the YouTube app. The steps below are the screen in [Screen](#screen). The gear is Settings, and the checklist is Setup.
 
 1. Install and open **Sena Cue**.
 2. Open **Settings** at the top to choose the language and the appearance.
@@ -121,7 +146,7 @@ Bundled models and third-party libraries keep their own upstream licenses. That 
 <details>
 <summary>한국어</summary>
 
-Sena Cue는 폰에 설치된 유튜브 앱의 재생을 제어합니다. 영어로 **HI SENA**라고 말한 뒤, 손바닥은 일시정지, 엄지 올림은 재생, 엄지 내림은 다음, 주먹은 이전입니다. 음성과 손 인식은 폰 안에서 이루어집니다.
+Sena Cue는 폰에 설치된 유튜브 앱의 재생을 제어합니다. 영어로 **HI SENA**라고 말한 뒤, 손바닥은 일시정지, 엄지 올림은 재생, 엄지 내림은 다음, 주먹은 이전입니다. 음성과 손 인식은 폰 안에서 이루어집니다. 위쪽 [Screen](#screen) 캡처가 지금 화면(한국어, 영어)과 이전 버튼 화면입니다.
 
 목표는 화면을 건드리지 않고 유튜브를 제어하되, 카메라와 마이크를 상시로 열어 두지 않는 것이었습니다. 지금 코드는 호출어 한 번에 명령 한 번인 짧은 루프입니다. 스토어 배포본은 아닙니다.
 
