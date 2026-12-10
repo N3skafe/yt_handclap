@@ -1,79 +1,110 @@
 # Sena Cue (project sena)
 
-## Summary
+Hands-free playback control for the YouTube app already installed on the phone. Say **HI SENA**, then hold one hand shape. Speech and vision stay on the device.
 
-### English
+Android 8.0+ · Kotlin · version 1.1.0 · [MIT](LICENSE)
 
-Sena Cue controls playback in the installed YouTube app. Say **HI SENA** in English, then hold an open palm to pause, a thumbs-up to play, a thumb down for the next video, or a closed fist for the previous video. Regular videos use the media session. Shorts use an accessibility tap or swipe only while YouTube is in front. Speech and hand recognition stay on the phone. The screen language can be English, Korean, Simplified Chinese, or Japanese, and the appearance can follow the system or be light or dark. The longer guide below is written separately in English and Korean.
+## Highlights
 
-### 한국어
+- On-device wake word (`sherpa-onnx`) and hand gestures (`MediaPipe`). No account and no API key.
+- One wake, one command: open palm pauses, thumbs-up plays, thumb down skips next, closed fist skips previous.
+- Regular videos use YouTube's media session. Shorts fall back to an accessibility tap or swipe only while YouTube is in front.
+- The camera stays closed until the wake word, then closes again after one gesture or about ten seconds.
+- The merged manifest has no `INTERNET` permission. On Android 12 and later the listener's default is to receive no notification types.
+- UI in English, Korean, Simplified Chinese, and Japanese, with system, light, or dark appearance.
 
-Sena Cue는 폰에 설치된 유튜브 앱의 재생을 제어합니다. 영어로 **HI SENA**라고 말한 뒤, 손바닥은 일시정지, 엄지 올림은 재생, 엄지 내림은 다음, 주먹은 이전입니다. 일반 영상은 미디어 세션을 쓰고, Shorts는 접근성을 켠 뒤 유튜브가 앞에 있을 때만 탭이나 스와이프를 보냅니다. 음성과 손 인식은 폰 안에서 이루어집니다. 화면 언어는 영어, 한국어, 중국어 간체, 일본어 중에서 고를 수 있고, 화면 모드는 시스템을 따르거나 라이트 또는 다크로 둘 수 있습니다. 아래의 긴 안내는 영어와 한국어로 나누어 적었습니다.
+## Intent and delivery
 
-### 中文
+The goal was a hands-free YouTube controller that does not keep the camera open and does not send audio or frames off the phone. The current code is a wake-gated command loop with a narrow privilege boundary. It is not a store release.
 
-Sena Cue 可以控制已安装的 YouTube 应用的播放。请用英语说 **HI SENA**，然后张开手掌暂停，竖起大拇指播放，拇指向下切换到下一个，握拳切换到上一个。普通视频使用媒体会话。Shorts 只在开启无障碍且 YouTube 处于前台时发送点击或滑动。语音和手势识别都在手机上完成。界面语言可以是英语、韩语、简体中文或日语，外观可以跟随系统，也可以设为浅色或深色。下面的详细说明分为英语和韩语。
+| Intent | What the code does | Tradeoff |
+|---|---|---|
+| Control YouTube with a hand, without touching the screen | Wake word **HI SENA**, then one of four gestures | The camera opens only after the wake word, for about ten seconds |
+| Keep speech and video on the device | Recognition runs locally. MediaPipe's merged `INTERNET` permission is removed | Those SDK stats cannot be uploaded. A non-sensitive queue may remain on the device and is excluded from backup |
+| Cover both regular videos and Shorts | Media session first. Accessibility tap or swipe only if the session does not offer the action, YouTube is in front, and the screen is unlocked | Shorts need a separate, narrower path because the session often does not advertise those actions |
+| A controller that is ready whenever YouTube is open | Control starts only from the visible app screen. It does not start on boot and does not restart after process death | The user stays in control. Background camera and microphone restarts were rejected |
+| A screen that explains itself | Power button, gesture cards, and a setup checklist. Language and appearance sit in a settings sheet | The control rules are unchanged. The old stacked-button screen was the development UI |
+| Usable beyond one language | Four locales and light, dark, or system appearance | The wake phrase itself stays English: **HI SENA** |
 
-### 日本語
+## How it is built
 
-Sena Cue は、インストール済みの YouTube アプリの再生を制御します。英語で **HI SENA** と言ってから、開いた手のひらで一時停止、親指を上げて再生、親指を下げて次へ、拳で前へです。通常の動画はメディアセッションを使います。Shorts はユーザー補助をオンにし、YouTube が前面にあるときだけタップまたはスワイプを送ります。音声と手の認識はこの端末の中で行います。画面の言語は英語、韓国語、簡体字中国語、日本語から選べます。画面モードはシステムに従うか、ライトまたはダークにできます。詳しい説明は下に英語と韓国語で分けてあります。
+```mermaid
+flowchart LR
+    MIC["Microphone"] --> KWS["Wake word\nsherpa-onnx"]
+    KWS -->|"HI SENA"| CAM["Front camera\nabout 10 seconds"]
+    CAM --> HAND["Gesture\nMediaPipe"]
+    HAND --> CMD["One command\npause, play, next, previous"]
+    CMD --> SESSION["YouTube media session"]
+    CMD --> AX["Accessibility gesture\nShorts only"]
+```
 
-## English
+`ControlService` owns the microphone, the camera, and the command. The activity only requests permissions and starts or stops that service. A small state machine allows one stage at a time: waiting, opening the camera, recognizing, dispatching, cleaning up. A second wake word during a session is ignored.
 
-### What this app is
+The YouTube package is the only media target. YouTube Music and other players are not controlled.
 
-Sena Cue listens for the English wake word **HI SENA**, then opens the front camera for a few seconds. An open palm sends pause, a thumbs-up sends play, a thumb down sends next, and a closed fist sends previous. Speech and hand recognition stay on the phone. There is no account and no API key.
+## Decisions that mattered
 
-The screen language can be English, Korean, Simplified Chinese, or Japanese. Appearance can follow the system, or be light or dark. The button names in this English guide match the English screen.
+- **Wake word before camera.** An always-on camera would drain the battery and widen the privacy surface. The microphone listens for one phrase. Frames are copied in memory, classified, and discarded.
+- **Media session before accessibility.** A regular video can be paused or skipped through Android's media session. Shorts often do not expose that action, so the app sends a fixed tap or vertical swipe, and only while YouTube is the foreground app and the screen is unlocked.
+- **No network permission.** The app does not upload audio or frames. A dependency still merged `INTERNET` for its own stats, so the manifest removes that permission at merge time. See [Security review](#security-review).
+- **Start only from a visible screen.** Android's foreground-service rules and the product rule match: the user taps the power button while Sena Cue is on screen. There is no boot receiver.
 
-The app sends those commands only to the YouTube app package `com.google.android.youtube`. A regular video uses the media session. If that session does not advertise the action, and YouTube is in front with the Shorts accessibility service on, Sena Cue sends a tap or swipe instead. Each wake accepts one command.
+## Use it
 
-Audio is used only to decide whether **HI SENA** was said. Camera frames are used only to classify the hand. Neither is saved to a file or uploaded. The notification listener is used to find YouTube's media session.
-
-### How to use it
-
-You need Android 8.0 or later, a front camera, a microphone, and the YouTube app. A debug APK is built at `app/build/outputs/apk/debug/app-debug.apk`. The build command is in [Build](#build).
+You need Android 8.0 or later, a front camera, a microphone, and the YouTube app.
 
 1. Install and open **Sena Cue**.
-2. At the top of the screen, choose the language and the appearance.
-3. Tap **Request permissions**. Allow the camera, the microphone, and, on Android 13 or later, notifications.
-4. Tap **Notification access**. Turn this app on, then come back. Android shows other apps' media sessions only to apps with this access. Sena Cue uses that list to find YouTube and request pause or play.
-5. Optional: tap **Display over other apps** and allow this app. When **HI SENA** is heard, a blue banner appears briefly over YouTube and the phone vibrates. The banner does not take touches. If you skip this, control still starts and the wake word is reported in the status notification.
-6. Open YouTube and start a regular video.
-7. Return to Sena Cue while its screen is visible and tap **Start control**. Control can start only from that visible screen. It does not start on boot.
-8. Switch back to YouTube. A status notification stays up. While the app is waiting for **HI SENA**, the camera stays closed.
-9. Say **HI SENA** in English, then pause for a moment. Speak closer to the phone if the status says the microphone is quiet.
-10. Within about 10 seconds, hold one hand toward the front camera:
-    - Open palm, fingers spread: pause.
-    - Thumbs-up: play.
-    - Thumb down: next video.
-    - Closed fist: previous video.
-    Hold the same shape for about a quarter of a second. The camera closes, the command goes to YouTube, and the app waits for **HI SENA** again.
-11. Tap **Stop control** in the app or in the notification when you are done. If notifications are off, open the app and use the button there.
+2. Open **Settings** at the top to choose the language and the appearance.
+3. In **Setup**, allow the camera, the microphone, and notifications on Android 13 or later.
+4. Open notification access and turn this app on, then come back. Android shows other apps' media sessions only to apps with this access. Sena Cue uses that list to find YouTube.
+5. Optional: allow display over other apps. When **HI SENA** is heard, a banner appears briefly over YouTube and the phone vibrates. The banner does not take touches.
+6. For Shorts, also turn on the Sena Cue accessibility service. Regular videos do not need it.
+7. While this screen is visible, tap the large power button. Control does not start on boot.
+8. Switch to YouTube and play a video. While Sena Cue is waiting, the camera stays closed.
+9. Say **HI SENA**, pause, then hold one shape toward the front camera for about a quarter of a second:
+    - Open palm: pause
+    - Thumbs-up: play
+    - Thumb down: next
+    - Closed fist: previous
+10. Tap the power button again, or **Stop control** in the status notification.
 
-If 10 seconds pass with no confirmed gesture, no command is sent and the app listens for **HI SENA** again. If YouTube has no active session, the status says so. Play a regular video and try again.
+If ten seconds pass with no confirmed gesture, no command is sent. If YouTube has no active session, the status says so.
 
-### What it does not do
+Sena Cue does not play, embed, or download video. It does not seek, change the volume, or close YouTube. It does not like, comment, share, or subscribe. Ads and live streams are outside this control.
 
-Sena Cue does not play, embed, or download video. It does not control YouTube Music or other audio apps. It does not seek, change the volume, or close YouTube. It does not like, comment, share, or subscribe. Ads and live streams are outside this control. One wake sends at most one command.
+## Privacy
 
-### Privacy
+This app does not collect an account, a profile, or analytics of its own. Microphone audio is used only to judge the wake word. Camera frames are used only to classify the hand. Neither is saved or uploaded. The accessibility service reads the foreground package name, not the words on screen. The notification listener exists to list media sessions. On Android 12 and later its default filter accepts no notification types, so message bodies are not delivered unless the user later changes that filter. On Android 11 and below the platform still delivers notifications; the app does not read or store them. Logs keep whether a title or media id exists, not the title or id itself. Package names can still appear in logs because they identify the target app, not the video. App data is excluded from cloud backup and device-to-device transfer.
 
-Microphone audio is used only to judge the wake word. Camera frames are used only to classify the hand. Neither is saved or uploaded. The notification listener looks up the media session and does not collect notification text. App data is excluded from cloud backup and device-to-device transfer.
+## Security review
 
-### License
+The sensitive part of this project is not a new network feature. It is a process that can see the camera, the microphone, notification access, and an accessibility service. The review asked whether that process collects more than the four playback commands need.
 
-The source code of this repository is released under the [MIT License](LICENSE). Copyright (c) 2026 neskafe3112.
+The pass covered the Kotlin sources, the manifest, resources, and Gradle settings, plus permissions and components merged in from dependencies. MediaPipe's stats logger was checked in bytecode. Android's notification-type filter and media-session permission check were checked against AOSP. The question was data leaving the phone, not a generic checklist.
 
-Bundled models and third-party libraries stay under their own upstream licenses. That includes the sherpa-onnx keyword model, the MediaPipe gesture model, and the Android, ONNX Runtime, sherpa-onnx, and MediaPipe dependencies. This MIT grant covers this app's own source code.
+No finding was rated high. Six items were fixed, and one was left for a later store build:
 
-### Build
+| Item | What was wrong | What changed |
+|---|---|---|
+| Media titles and ids in logcat | Debug logs wrote titles and media ids for every active session, including apps other than YouTube | Logs now record only that a title or id exists, and whether the identity changed |
+| Merged `INTERNET` | MediaPipe pulled in a stats uploader. The app itself never asked for the network | The merge removes `INTERNET`, so the upload cannot run |
+| Notification listener scope | The listener was only there to list media sessions, but the process received every notification | On Android 12 and later the default type filter is empty |
+| Accessibility gestures | A tap or swipe could be dispatched when the reported foreground app was YouTube, including on a locked or dark screen | Gestures also require an interactive, unlocked screen. If that check cannot be made, nothing is sent |
+| Task hijacking on Android 8–10 | Another app could attach a screen to this app's task and imitate the permission guide | `taskAffinity` is empty. Raising minSdk to 30 would close the remaining gap and drop Android 8–10 |
+| JitPack | Any missing dependency could have been resolved from JitPack | Only the sherpa-onnx group is allowed |
+| Debug signing on release | The public debug key cannot be a store upload key | Left as-is so a debug install can be updated in place. Not for Play or wide distribution |
 
-Requirements:
+The same pass ruled out several collection paths because the code for them is absent: no WebView, no HTML rendering, no QR decoder, no OCR or language model on camera frames, and no parser for image files. A frame is pixels for the hand classifier. The classifier output is one of four gesture names or nothing. Models are read from the APK assets, not downloaded at runtime. `<queries>` names the YouTube package only.
 
-- JDK 17 or later.
-- Android SDK, with `sdk.dir` in `local.properties`.
-- Compile SDK 37.2, target SDK 37, minimum SDK 26.
+Some defenses were reviewed and not taken. `ACCESS_NETWORK_STATE` stays because it grants no data access and the stats library uses it. Checksums for dependencies were not added. A liveness check for a photo of a hand was skipped because a false rejection costs more than the playback command it would block. Obfuscation was skipped because the source is already public.
+
+The later UI redesign was reviewed again with the same rule: do not collect data. It added no logging, storage, network, or permission. The full write-up, including residual risk, is [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md).
+
+## Build
+
+- JDK 17 or later
+- Android SDK, with `sdk.dir` in `local.properties`
+- Compile SDK 37.2, target SDK 37, minimum SDK 26
 
 ```
 .\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
@@ -81,65 +112,36 @@ Requirements:
 
 The debug APK is `app/build/outputs/apk/debug/app-debug.apk`.
 
-## 한국어
+## License
 
-### 이 앱은 무엇인가
+Source code in this repository is under the [MIT License](LICENSE). Copyright (c) 2026 neskafe3112.
 
-Sena Cue는 영어 호출어 **HI SENA**를 들은 뒤 전면 카메라를 몇 초 열고, 손 모양으로 유튜브에 명령을 보냅니다. 손바닥은 일시정지, 엄지 올림은 재생, 엄지 내림은 다음, 주먹은 이전입니다. 음성과 손 인식은 폰 안에서 이루어지고, 계정이나 API 키는 없습니다.
+Bundled models and third-party libraries keep their own upstream licenses. That includes the sherpa-onnx keyword model, the MediaPipe gesture model, Pretendard (SIL Open Font License, see `app/src/main/assets/licenses/Pretendard-OFL.txt`), and the Android, ONNX Runtime, sherpa-onnx, and MediaPipe dependencies. The MIT grant covers this app's own source code.
 
-화면 언어는 영어, 한국어, 중국어 간체, 일본어 중에서 고릅니다. 화면 모드는 시스템을 따르거나 라이트 또는 다크입니다. 이 한국어 안내의 버튼 이름은 한국어 화면과 같습니다.
+<details>
+<summary>한국어</summary>
 
-명령은 유튜브 앱 패키지 `com.google.android.youtube`로만 갑니다. 일반 영상은 미디어 세션을 사용합니다. 세션이 그 동작을 광고하지 않고, 접근성이 켜져 있으며 유튜브가 앞에 있을 때만 Shorts용 탭이나 스와이프를 보냅니다. 호출어 한 번에는 명령을 한 번만 보냅니다.
+Sena Cue는 폰에 설치된 유튜브 앱의 재생을 제어합니다. 영어로 **HI SENA**라고 말한 뒤, 손바닥은 일시정지, 엄지 올림은 재생, 엄지 내림은 다음, 주먹은 이전입니다. 음성과 손 인식은 폰 안에서 이루어집니다.
 
-마이크 소리는 **HI SENA**를 말했는지 판정하는 데만 쓰고, 카메라 화면은 손 모양을 판정하는 데만 씁니다. 둘 다 파일로 저장하거나 올리지 않습니다. 알림 접근은 유튜브 미디어 세션을 찾는 데 씁니다.
+목표는 화면을 건드리지 않고 유튜브를 제어하되, 카메라와 마이크를 상시로 열어 두지 않는 것이었습니다. 지금 코드는 호출어 한 번에 명령 한 번인 짧은 루프입니다. 스토어 배포본은 아닙니다.
 
-### 사용 방법
+| 의도 | 실제 | 선택 |
+|---|---|---|
+| 손만으로 제어 | **HI SENA** 뒤에만 카메라를 약 10초 염 | 대기 중에는 카메라를 닫아 둠 |
+| 음성·영상을 기기 안에 둠 | 인식은 로컬. MediaPipe가 넣은 `INTERNET`은 병합 단계에서 제거 | 사용 통계는 올리지 못함. 민감하지 않은 대기열이 기기에 남을 수 있고, 백업에서는 제외됨 |
+| 일반 영상과 Shorts | 미디어 세션이 우선. 동작이 없고 유튜브가 앞이며 화면이 잠금 해제일 때만 접근성 탭·스와이프 | Shorts는 세션이 동작을 알리지 않는 경우가 많음 |
+| 유튜브만 켜져 있어도 대기 | 앱 화면이 보일 때만 시작. 부팅 자동 시작과 프로세스 사망 후 재시작 없음 | 사용자가 시작과 종료를 직접 함 |
+| 설명이 되는 화면 | 전원 버튼, 제스처 카드, 준비 체크리스트. 언어와 화면 모드는 설정 시트 | 제어 규칙은 그대로 두고 개발용 버튼 나열만 바꿈 |
+| 한 언어만 쓰지 않음 | 영어, 한국어, 중국어 간체, 일본어. 라이트, 다크, 시스템 | 호출어는 영어 **HI SENA** 그대로 |
 
-Android 8.0 이상, 전면 카메라, 마이크, 유튜브 앱이 필요합니다. 디버그 APK는 `app/build/outputs/apk/debug/app-debug.apk` 입니다. 빌드 명령은 [빌드](#빌드)에 있습니다.
+설정에서 언어와 화면 모드를 고릅니다. 준비 카드에서 카메라, 마이크, Android 13 이상이면 알림, 그리고 알림 접근을 켭니다. Shorts는 접근성 서비스가 추가로 필요합니다. 다른 앱 위 표시는 선택입니다. 허용하면 호출어가 들릴 때 짧은 배너가 뜨고, 그 배너는 터치를 받지 않습니다.
 
-1. **Sena Cue**를 설치하고 엽니다.
-2. 화면 위쪽에서 언어와 화면 모드를 고릅니다.
-3. **권한 요청**을 눌러 카메라, 마이크, Android 13 이상이면 알림을 허용합니다.
-4. **알림 접근 설정**을 눌러 이 앱을 켠 뒤 돌아옵니다. 안드로이드는 이 접근을 허용한 앱에만 다른 앱의 미디어 세션 목록을 보여 줍니다. Sena Cue는 그 목록에서 유튜브를 찾아 일시정지 또는 재생을 요청합니다.
-5. 선택 사항: **화면 위 표시 설정**에서 이 앱을 허용합니다. **HI SENA**가 들리면 유튜브 위에 파란 표시가 잠깐 뜨고 짧게 진동합니다. 그 표시는 터치를 받지 않습니다. 허용하지 않아도 제어는 시작되고, 호출어는 상태 알림으로 알려 줍니다.
-6. 유튜브를 열고 일반 동영상을 재생합니다.
-7. Sena Cue 화면이 보이는 상태에서 **제어 시작**을 누릅니다. 시작은 그 화면이 보일 때만 됩니다. 부팅할 때 저절로 켜지지 않습니다.
-8. 유튜브로 돌아갑니다. 상태 알림은 남아 있습니다. **HI SENA**를 기다리는 동안에는 카메라를 열지 않습니다.
-9. 영어로 **HI SENA**라고 말한 뒤 잠깐 멈춥니다. 상태가 마이크가 조용하다고 하면 폰에 더 가까이에서 말합니다.
-10. 약 10초 안에 전면 카메라에 손 하나를 보여 줍니다.
-    - 손가락을 편 손바닥: 일시정지.
-    - 엄지 올림: 재생.
-    - 엄지 내림: 다음 영상.
-    - 주먹: 이전 영상.
-    같은 모양을 약 0.25초 유지합니다. 카메라가 닫히고 유튜브에 명령이 간 뒤, 다시 **HI SENA**를 기다립니다.
-11. 끝나면 앱이나 알림의 **제어 중지**를 누릅니다. 알림 권한이 없으면 앱으로 돌아와 그 버튼을 누릅니다.
+이 화면이 보이는 동안 큰 전원 버튼을 누른 뒤 유튜브로 돌아갑니다. **HI SENA**라고 말하고, 약 10초 안에 같은 손 모양을 0.25초 정도 유지합니다. 끝나면 전원 버튼이나 알림의 **제어 중지**를 누릅니다.
 
-10초 안에 손 모양이 확인되지 않으면 명령을 보내지 않고 다시 **HI SENA**를 기다립니다. 유튜브 세션이 없으면 화면에 그 내용이 나옵니다. 일반 동영상을 재생한 뒤 다시 말하면 됩니다.
+영상을 재생·내장·다운로드하지 않습니다. 유튜브 뮤직과 다른 앱, 탐색, 음량, 좋아요, 댓글, 공유, 구독, 광고, 라이브는 제어하지 않습니다.
 
-### 하지 않는 일
+계정, 프로필, 자체 통계는 모으지 않습니다. 마이크는 호출어 판정에만, 카메라는 손 모양 판정에만 씁니다. 둘 다 저장하거나 올리지 않습니다. 접근성은 화면 글자가 아니라 앞에 있는 앱의 패키지 이름만 읽습니다. 알림 접근은 미디어 세션 목록용입니다. Android 12 이상은 기본으로 알림 유형을 받지 않습니다. Android 11 이하는 알림이 프로세스에 들어오지만, 앱은 읽거나 저장하지 않습니다. 로그에는 제목과 미디어 ID 원문 대신 있는지 여부만 남깁니다.
 
-Sena Cue는 영상을 재생하거나 유튜브를 내장하거나 영상을 내려받지 않습니다. 유튜브 뮤직과 다른 오디오 앱은 제어하지 않습니다. 탐색, 음량, 유튜브 종료도 없습니다. 좋아요, 댓글, 공유, 구독도 없습니다. 광고와 라이브는 이 제어에 넣지 않습니다. 호출어 한 번에 명령은 최대 한 번입니다.
+보안 점검은 이 권한이 네 가지 재생 명령에 필요한 것보다 많은 데이터를 가져가는지를 봤습니다. 소스, 병합 매니페스트, 의존성 권한, MediaPipe 통계 로거의 바이트코드, 알림 필터와 미디어 세션 권한의 AOSP 동작을 확인했습니다. 높음 등급은 없었습니다. 로그의 제목·ID, 병합된 `INTERNET`, 알림 수신 범위, 잠금 화면 제스처, 작업 친화성, JitPack 범위를 고쳤습니다. release를 debug 키로 서명하는 것은 개발용 폰에 덮어 설치하려고 남겨 두었고, 스토어 배포 키는 아닙니다. 카메라 입력은 QR, 글자 인식, 언어 모델로 해석하지 않습니다. 결과는 손 모양 네 가지 아니면 없음입니다. 이후 UI 변경도 같은 기준으로 다시 봤고, 수집·로그·네트워크·권한 추가는 없었습니다. 전체 기록은 [docs/SECURITY_REVIEW.md](docs/SECURITY_REVIEW.md)입니다.
 
-### 개인정보
-
-마이크 소리는 호출어 판정에만 씁니다. 카메라 화면은 손 모양 판정에만 씁니다. 둘 다 저장하거나 올리지 않습니다. 알림 접근은 미디어 세션을 찾는 데 쓰고 알림 본문은 모으지 않습니다. 클라우드 백업과 기기 간 전송에서도 앱 데이터를 제외합니다.
-
-### 라이선스
-
-이 저장소의 소스 코드는 [MIT 라이선스](LICENSE)로 공개합니다. Copyright (c) 2026 neskafe3112.
-
-함께 넣은 모델과 서드파티 라이브러리는 각자의 업스트림 라이선스를 유지합니다. sherpa-onnx 키워드 모델, MediaPipe 제스처 모델, 그리고 Android, ONNX Runtime, sherpa-onnx, MediaPipe 의존성이 여기에 해당합니다. 이 MIT 허가는 이 앱 자신의 소스 코드에 적용됩니다.
-
-### 빌드
-
-필요 환경:
-
-- JDK 17 이상.
-- Android SDK. `local.properties`의 `sdk.dir`이 필요합니다.
-- 컴파일 SDK 37.2, 대상 SDK 37, 최소 SDK 26.
-
-```
-.\gradlew.bat :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-```
-
-디버그 APK는 `app/build/outputs/apk/debug/app-debug.apk` 입니다.
+</details>
